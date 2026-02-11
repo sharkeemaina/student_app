@@ -1,0 +1,180 @@
+<div class="container">
+  <header>
+    <h1>{{ title }}</h1>
+    <p>Full Stack Data Processing Application</p>
+  </header>
+
+  <!-- Task (a) - Data Generation -->
+  <section class="card">
+    <h2>📊 Task (a) - Data Generation</h2>
+    <p>Generate an Excel file with student records</p>
+    
+    <div class="form-group">
+      <label for="numberOfRecords">Number of Records:</label>
+      <input 
+        type="number" 
+        id="numberOfRecords" 
+        [(ngModel)]="numberOfRecords" 
+        [disabled]="generateLoading"
+        min="1"
+        max="10000000"
+      />
+      <button 
+        (click)="generateExcel()" 
+        [disabled]="generateLoading"
+        class="btn btn-primary"
+      >
+        {{ generateLoading ? 'Generating...' : 'Generate Excel' }}
+      </button>
+    </div>
+    
+    <div class="message" *ngIf="generateMessage" [class.success]="generateMessage.includes('✓')" [class.error]="generateMessage.includes('✗')">
+      {{ generateMessage }}
+    </div>
+  </section>
+
+  <!-- Task (b) - Data Processing -->
+  <section class="card">
+    <h2>🔄 Task (b) - Data Processing</h2>
+    <p>Convert Excel file to CSV (adds +10 to scores)</p>
+    
+    <div class="form-group">
+      <label for="excelFile">Select Excel File:</label>
+      <input 
+        type="file" 
+        id="excelFile" 
+        (change)="onExcelFileSelected($event)" 
+        accept=".xlsx,.xls"
+        [disabled]="processingLoading"
+      />
+      <button 
+        (click)="processExcelToCsv()" 
+        [disabled]="processingLoading || !excelFile"
+        class="btn btn-primary"
+      >
+        {{ processingLoading ? 'Processing...' : 'Process to CSV' }}
+      </button>
+    </div>
+    
+    <div class="message" *ngIf="processingMessage" [class.success]="processingMessage.includes('✓')" [class.error]="processingMessage.includes('✗')">
+      {{ processingMessage }}
+    </div>
+  </section>
+
+  <!-- Task (c) - Data Upload -->
+  <section class="card">
+    <h2>📤 Task (c) - Data Upload</h2>
+    <p>Upload CSV file to PostgreSQL database (adds +5 to scores)</p>
+    
+    <div class="form-group">
+      <label for="csvFile">Select CSV File:</label>
+      <input 
+        type="file" 
+        id="csvFile" 
+        (change)="onCsvFileSelected($event)" 
+        accept=".csv"
+        [disabled]="uploadLoading"
+      />
+      <button 
+        (click)="uploadCsv()" 
+        [disabled]="uploadLoading || !csvFile"
+        class="btn btn-primary"
+      >
+        {{ uploadLoading ? 'Uploading...' : 'Upload to Database' }}
+      </button>
+    </div>
+    
+    <div class="message" *ngIf="uploadMessage" [class.success]="uploadMessage.includes('✓')" [class.error]="uploadMessage.includes('✗')">
+      {{ uploadMessage }}
+    </div>
+  </section>
+
+  <!-- Task (d) - Report -->
+  <section class="card">
+    <h2>📋 Task (d) - Student Report</h2>
+    
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-group">
+        <label for="searchId">Search by Student ID:</label>
+        <input 
+          type="number" 
+          id="searchId" 
+          [(ngModel)]="searchStudentId" 
+          placeholder="Enter Student ID"
+        />
+      </div>
+      
+      <div class="filter-group">
+        <label for="classFilter">Filter by Class:</label>
+        <select id="classFilter" [(ngModel)]="selectedClass">
+          <option value="">All Classes</option>
+          <option *ngFor="let class of classes" [value]="class">{{ class }}</option>
+        </select>
+      </div>
+      
+      <button (click)="searchStudents()" class="btn btn-secondary">Search</button>
+      <button (click)="clearFilters()" class="btn btn-secondary">Clear</button>
+    </div>
+
+    <!-- Export Buttons -->
+    <div class="export-buttons">
+      <button (click)="exportToExcel()" class="btn btn-export">📥 Export Excel</button>
+      <button (click)="exportToCsv()" class="btn btn-export">📥 Export CSV</button>
+      <button (click)="exportToPdf()" class="btn btn-export">📥 Export PDF</button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="reportLoading" class="loading">Loading students...</div>
+
+    <!-- Students Table -->
+    <div class="table-container" *ngIf="!reportLoading">
+      <table *ngIf="students.length > 0">
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Date of Birth</th>
+            <th>Class</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let student of students">
+            <td>{{ student.studentId }}</td>
+            <td>{{ student.firstName }}</td>
+            <td>{{ student.lastName }}</td>
+            <td>{{ student.dob }}</td>
+            <td>{{ student.className }}</td>
+            <td>{{ student.score }}</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div *ngIf="students.length === 0" class="no-data">
+        No students found. Upload data first.
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 0">
+      <button (click)="previousPage()" [disabled]="currentPage === 0" class="btn-page">Previous</button>
+      
+      <button 
+        *ngFor="let page of pageNumbers" 
+        (click)="goToPage(page)" 
+        [class.active]="page === currentPage"
+        class="btn-page"
+      >
+        {{ page + 1 }}
+      </button>
+      
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1" class="btn-page">Next</button>
+      
+      <span class="page-info">
+        Page {{ currentPage + 1 }} of {{ totalPages }} ({{ totalItems }} total records)
+      </span>
+    </div>
+  </section>
+</div>
